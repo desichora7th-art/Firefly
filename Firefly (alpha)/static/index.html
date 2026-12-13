@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firefly</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='40' r='20' fill='%23ffd94a' opacity='.35'/%3E%3Ccircle cx='32' cy='26' r='7' fill='%2312301e'/%3E%3Cellipse cx='32' cy='40' rx='8' ry='11' fill='%23ffd94a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="theme-forest accent-firefly">
+
+<div class="fireflies" id="fireflies" aria-hidden="true"></div>
+
+<!-- ============ AUTH SCREEN ============ -->
+<section id="auth" class="screen-auth">
+  <div class="auth-card">
+    <div class="brand">
+      <svg class="ff-logo" viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <radialGradient id="ffg1" cx="50%" cy="62%" r="55%">
+            <stop offset="0%" stop-color="#ffd94a" stop-opacity=".85"/>
+            <stop offset="45%" stop-color="#ffd94a" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="#ffd94a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="48" cy="56" r="34" fill="url(#ffg1)"/>
+        <ellipse cx="30" cy="30" rx="16" ry="7" transform="rotate(-24 30 30)" fill="rgba(255,255,255,.16)"/>
+        <ellipse cx="66" cy="30" rx="16" ry="7" transform="rotate(24 66 30)" fill="rgba(255,255,255,.16)"/>
+        <circle cx="48" cy="34" r="10" fill="#12301e"/>
+        <ellipse cx="48" cy="60" rx="12" ry="16" fill="#ffd94a"/>
+        <ellipse cx="48" cy="61" rx="7" ry="10" fill="#ffefad" opacity=".85"/>
+        <path d="M44 26 L38 16 M52 26 L58 16" stroke="#12301e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <h1>Firefly</h1>
+      <p class="tag">Chat that glows &mdash; files, voice, calls, groups. 100% local.</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button id="tab-login" class="tab active" type="button">Sign in</button>
+      <button id="tab-register" class="tab" type="button">Create account</button>
+    </div>
+
+    <form id="auth-form" autocomplete="off">
+      <div class="field">
+        <label for="a-username">Username</label>
+        <input id="a-username" maxlength="20" spellcheck="false"
+               placeholder="e.g. glow_worm" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="a-password">Password</label>
+        <input id="a-password" type="password" maxlength="128"
+               placeholder="At least 4 characters" autocomplete="current-password">
+      </div>
+      <div class="field hidden" id="a-confirm-row">
+        <label for="a-confirm">Confirm password</label>
+        <input id="a-confirm" type="password" maxlength="128"
+               placeholder="Same password again" autocomplete="new-password">
+      </div>
+      <div class="auth-error hidden" id="auth-error"></div>
+      <button class="btn btn-primary btn-block" id="auth-submit" type="submit">Sign in</button>
+    </form>
+
+    <p class="auth-note">
+      Account &amp; messages stay on this computer only.<br>
+      Server: <span id="auth-server">this machine</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ MAIN APP ============ -->
+<section id="app" class="app hidden">
+
+  <aside id="sidebar" class="sidebar">
+    <div class="me-card" id="me-card">
+      <div class="avatar avatar-md" id="me-avatar"></div>
+      <div class="me-info">
+        <div class="me-name" id="me-name">&mdash;</div>
+        <div class="me-user" id="me-user">@&mdash;</div>
+        <button class="me-server hidden" id="me-server" type="button"
+                title="Your server address">&mdash;</button>
+      </div>
+      <button class="icon-btn" id="btn-settings" title="Profile &amp; settings" type="button">&#9881;</button>
+    </div>
+
+    <div class="side-actions">
+      <button class="btn btn-primary btn-block" id="btn-add-friend" type="button">&#10022; Add friend</button>
+      <div class="side-actions-row">
+        <button class="btn btn-ghost" id="btn-groups" type="button">&#128101; New group</button>
+        <button class="btn btn-ghost" id="btn-logout" type="button">Log out</button>
+      </div>
+    </div>
+
+    <input id="friend-filter" class="side-search" type="search" placeholder="Search chats&hellip;">
+
+    <div class="side-scroll" id="side-scroll">
+      <div id="req-section" class="hidden">
+        <div class="list-head">Friend requests <span class="count-chip" id="req-count">0</span></div>
+        <div id="req-list"></div>
+      </div>
+      <div class="list-head" id="groups-head">Groups <button class="mini-link" id="btn-discover" type="button">Discover</button></div>
+      <div id="groups-list"></div>
+      <div id="groups-empty" class="side-empty hidden">
+        No groups yet &mdash; make one!<br>
+        <button class="mini-link" id="btn-discover-2" type="button" style="display:none">Discover</button>
+      </div>
+      <div class="list-head">Chats</div>
+      <div id="friends-list"></div>
+      <div id="friends-empty" class="side-empty hidden">
+        <div class="side-empty-art">&#10022;</div>
+        No friends yet.<br>Add one with their username!
+      </div>
+    </div>
+
+    <div class="side-foot">Firefly v2 &middot; all local &middot; P2P &middot; <span id="conn-state">connecting&hellip;</span></div>
+  </aside>
+
+  <main id="chat" class="chat">
+    <div id="empty" class="empty">
+      <svg class="ff-logo ff-logo-big" viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <radialGradient id="ffg2" cx="50%" cy="62%" r="55%">
+            <stop offset="0%" stop-color="#ffd94a" stop-opacity=".85"/>
+            <stop offset="45%" stop-color="#ffd94a" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="#ffd94a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="48" cy="56" r="34" fill="url(#ffg2)"/>
+        <ellipse cx="30" cy="30" rx="16" ry="7" transform="rotate(-24 30 30)" fill="rgba(255,255,255,.16)"/>
+        <ellipse cx="66" cy="30" rx="16" ry="7" transform="rotate(24 66 30)" fill="rgba(255,255,255,.16)"/>
+        <circle cx="48" cy="34" r="10" fill="#12301e"/>
+        <ellipse cx="48" cy="60" rx="12" ry="16" fill="#ffd94a"/>
+        <ellipse cx="48" cy="61" rx="7" ry="10" fill="#ffefad" opacity=".85"/>
+        <path d="M44 26 L38 16 M52 26 L58 16" stroke="#12301e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <h2>Pick a chat to start glowing</h2>
+      <p>Friends, groups, photos, voice notes and calls &mdash; all stored only on this server.</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" id="btn-add-friend-2" type="button">&#10022; Add your first friend</button>
+        <button class="btn btn-ghost" id="btn-groups-2" type="button">&#128101; Create a group</button>
+      </div>
+    </div>
+
+    <div id="chat-view" class="chat-view hidden">
+      <header class="chat-head">
+        <button class="icon-btn back-btn" id="btn-back" title="Back" type="button">&#8249;</button>
+        <div class="avatar avatar-sm" id="ch-avatar"></div>
+        <div class="ch-info">
+          <div class="ch-name" id="ch-name">&mdash;</div>
+          <div class="ch-sub" id="ch-sub">&mdash;</div>
+        </div>
+        <button class="icon-btn call-btn-head" id="btn-call" title="Audio call" type="button">&#128222;</button>
+        <button class="icon-btn" id="ch-menu-btn" title="Chat options" type="button">&#8942;</button>
+        <div id="ch-menu" class="menu hidden"></div>
+      </header>
+
+      <div id="messages" class="messages"></div>
+
+      <button id="newmsg-pill" class="newmsg-pill hidden" type="button">&#8595; New messages</button>
+
+      <div class="composer" id="composer">
+        <div class="composer-main" id="composer-main">
+          <button class="icon-btn" id="btn-attach" title="Send a file or photo" type="button">&#128206;</button>
+          <button class="icon-btn" id="btn-emoji" title="Emoji" type="button">&#128578;</button>
+          <textarea id="input" rows="1" maxlength="2000" placeholder="Message&hellip;"></textarea>
+          <button class="icon-btn mic-btn" id="btn-mic" title="Record a voice message" type="button">&#127908;</button>
+          <button class="btn btn-primary send-btn" id="btn-send" title="Send" type="button">&#10148;</button>
+        </div>
+        <div class="rec-bar hidden" id="rec-bar">
+          <span class="rec-dot"></span>
+          <span class="rec-eq"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="rec-time" id="rec-time">0:00</span>
+          <span class="rec-label">recording…</span>
+          <button class="btn btn-danger rec-ctl" id="rec-cancel" type="button">Cancel</button>
+          <button class="btn btn-primary rec-ctl" id="rec-send" type="button">Send &#10148;</button>
+        </div>
+        <div class="up-chip hidden" id="up-chip"></div>
+        <div id="emoji-pop" class="emoji-pop hidden"></div>
+        <input type="file" id="file-input" multiple class="hidden">
+      </div>
+    </div>
+  </main>
+
+</section>
+
+<div id="modal-root"></div>
+<div id="toasts" class="toasts"></div>
+<div id="conn" class="conn-banner hidden">Reconnecting&hellip;</div>
+
+<div id="drop-overlay" class="drop-overlay hidden">
+  <div class="drop-box">&#128206;<br>Drop files to send</div>
+</div>
+
+<div id="call-overlay" class="call-overlay hidden"></div>
+<div id="incoming-call" class="incoming-call hidden"></div>
+
+<div id="lightbox" class="lightbox hidden"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
